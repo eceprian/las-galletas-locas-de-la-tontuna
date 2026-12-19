@@ -356,9 +356,9 @@
             <img id="companionImg" class="modal-companion" src="" alt="Compañero">
 
             <h3 style="color: #d93838; margin-top: 10px;">¡Galleta Abierta!</h3>
-            
+
             <img src="galleta-abierta.png" class="modal-main-img" alt="Galleta Abierta">
-            
+
             <div id="fortuneText" class="fortune-strip">Cargando augurio...</div>
 
             <div class="modal-buttons">
@@ -569,4 +569,42 @@
             const copyBtn = document.getElementById('copyBtn');
             const msg = `🥠 "${texto}" — Galletas Locas de la Tontuna`;
 
-            if (navigator.clipboard && 
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => {
+                    copyBtn.innerText = "¡Copiada!";
+                }).catch(() => fallbackCopy(msg, copyBtn));
+            } else {
+                fallbackCopy(msg, copyBtn);
+            }
+        }
+
+        function fallbackCopy(text, btn) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                btn.innerText = "¡Copiada!";
+            } catch (e) {
+                btn.innerText = "No se pudo";
+            }
+            document.body.removeChild(ta);
+        }
+
+        function shareOnWhatsAppPrincipal() {
+            const texto = "¡Ven a elegir tu Galleta Loca de la Tontuna para hoy y descubre en este antro de tontuna si estás de suerte! 🥠✨ Pruébalo aquí: " + window.location.href;
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
+        }
+
+        function shareOnWhatsAppFortune() {
+            const prediccionActual = document.getElementById('fortuneText').innerText;
+            const texto = "🥠 *Galletas Locas de la Tontuna*\n\n\"" + prediccionActual + "\"\n\nAbre la tuya: " + window.location.href;
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
+        }
+    </script>
+
+</body>
+</html>
