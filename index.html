@@ -90,7 +90,7 @@
             left: 0;
             cursor: pointer;
             object-fit: contain;
-            will-change: transform;
+            will-change: transform, opacity;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -511,8 +511,12 @@
 
         function triggerCookieShake(cookieState) {
             if (!cookieState || prefersReducedMotion) return;
-            cookieState.shakeTimer = 0.18;
-            cookieState.shakeAmp = 7;
+            const isMobile = window.innerWidth <= 768;
+            cookieState.shakeDuration = 0.22;
+            cookieState.shakeTimer = cookieState.shakeDuration;
+            cookieState.shakeAmp = isMobile ? 11 : 8;
+            cookieState.shakeSpin = isMobile ? 22 : 16;
+            cookieState.shakePop = isMobile ? 0.22 : 0.14;
         }
 
         function createFloatingCookies() {
@@ -520,15 +524,15 @@
             skyArea.innerHTML = "";
             floatingCookies.length = 0;
 
-            const totalCookies = 30;
             const isMobile = window.innerWidth <= 768;
+            const totalCookies = isMobile ? 24 : 30;
             const areaW = Math.max(skyArea.clientWidth, 300);
             const areaH = Math.max(skyArea.clientHeight, 300);
 
             for (let i = 0; i < totalCookies; i++) {
                 const img = document.createElement('img');
                 const size = isMobile
-                    ? Math.floor(Math.random() * 31) + 45
+                    ? Math.floor(Math.random() * 30) + 52
                     : Math.floor(Math.random() * 51) + 70;
 
                 img.src = cookieImages[Math.floor(Math.random() * cookieImages.length)];
@@ -541,8 +545,10 @@
                 const x = Math.random() * maxX;
                 const y = Math.random() * maxY;
 
-                const speed = (Math.random() * 24 + 14) * (isMobile ? 0.8 : 1);
+                const speed = (Math.random() * 22 + 12) * (isMobile ? 0.85 : 1);
                 const angle = Math.random() * Math.PI * 2;
+                const depthPhase = Math.random() * Math.PI * 2;
+                const depthAmp = 0.13 + Math.random() * 0.05;
 
                 const cookieState = {
                     el: img,
@@ -553,25 +559,33 @@
                     vy: Math.sin(angle) * speed,
                     baseSpeed: speed,
                     angle: (Math.random() * 24) - 12,
-                    spinSpeed: (Math.random() * 24 - 12),
+                    spinSpeed: (Math.random() * 22 - 11),
                     driftTimer: Math.random() * 2.5 + 1.0,
+                    depthPhase,
+                    depthSpeed: 0.45 + Math.random() * 0.55,
+                    depthAmp,
                     hovered: false,
-                    scale: 1,
+                    hoverBoost: 0,
                     shakeTimer: 0,
-                    shakeAmp: 0
+                    shakeDuration: 0.22,
+                    shakeAmp: 0,
+                    shakeSpin: 0,
+                    shakePop: 0
                 };
 
                 img.addEventListener('pointerenter', () => {
                     cookieState.hovered = true;
-                    img.style.zIndex = '10';
                 });
                 img.addEventListener('pointerleave', () => {
                     cookieState.hovered = false;
-                    img.style.zIndex = '';
                 });
                 img.onclick = () => openFortune(cookieState);
 
-                img.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${cookieState.angle.toFixed(1)}deg) scale(1)`;
+                const initialDepth = (Math.sin(depthPhase) + 1) * 0.5;
+                const initialScale = 1 - depthAmp + initialDepth * (depthAmp * 2);
+                img.style.opacity = (0.82 + initialDepth * 0.18).toFixed(2);
+                img.style.zIndex = String(2 + Math.round(initialDepth * 7));
+                img.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${cookieState.angle.toFixed(1)}deg) scale(${initialScale.toFixed(3)})`;
                 skyArea.appendChild(img);
                 floatingCookies.push(cookieState);
             }
@@ -587,6 +601,8 @@
             const areaH = skyArea.clientHeight;
 
             for (const c of floatingCookies) {
+                let depthFactor = 0.5;
+
                 if (!prefersReducedMotion) {
                     c.driftTimer -= dt;
                     if (c.driftTimer <= 0) {
@@ -597,11 +613,15 @@
                         const nextSpeed = c.baseSpeed * (0.78 + Math.random() * 0.45);
                         c.vx = Math.cos(nextAngle) * nextSpeed;
                         c.vy = Math.sin(nextAngle) * nextSpeed;
-                        c.spinSpeed = (Math.random() * 28 - 14);
+                        c.spinSpeed = (Math.random() * 26 - 13);
                     }
 
-                    c.x += c.vx * dt;
-                    c.y += c.vy * dt;
+                    c.depthPhase += c.depthSpeed * dt;
+                    depthFactor = (Math.sin(c.depthPhase) + 1) * 0.5;
+                    const depthVelocityScale = 0.72 + depthFactor * 0.56;
+
+                    c.x += c.vx * depthVelocityScale * dt;
+                    c.y += c.vy * depthVelocityScale * dt;
                     c.angle += c.spinSpeed * dt;
 
                     const maxX = Math.max(0, areaW - c.size);
@@ -624,26 +644,46 @@
                     }
                 }
 
+                const targetHover = c.hovered ? 0.24 : 0;
+                c.hoverBoost += (targetHover - c.hoverBoost) * Math.min(1, dt * 14);
+
                 let shakeX = 0;
                 let shakeY = 0;
                 let shakeRot = 0;
-                if (c.shakeTimer > 0) {
-                    const progress = c.shakeTimer / 0.18;
-                    const wave = Math.sin(now * 0.09);
+                let shakeScale = 0;
+                let isShaking = false;
+
+                if (!prefersReducedMotion && c.shakeTimer > 0) {
+                    isShaking = true;
+                    const progress = c.shakeTimer / Math.max(c.shakeDuration, 0.01);
+                    const elapsed = c.shakeDuration - c.shakeTimer;
+                    const wave = Math.sin(elapsed * 95);
                     shakeX = wave * c.shakeAmp * progress;
-                    shakeY = Math.cos(now * 0.07) * (c.shakeAmp * 0.45) * progress;
-                    shakeRot = wave * 14 * progress;
+                    shakeY = Math.cos(elapsed * 75) * (c.shakeAmp * 0.5) * progress;
+                    shakeRot = wave * c.shakeSpin * progress;
+                    shakeScale = Math.sin(progress * Math.PI) * c.shakePop;
                     c.shakeTimer = Math.max(0, c.shakeTimer - dt);
                 }
 
-                const targetScale = c.hovered ? 1.25 : 1;
-                c.scale += (targetScale - c.scale) * Math.min(1, dt * 14);
+                const baseDepthScale = prefersReducedMotion
+                    ? 1
+                    : (1 - c.depthAmp + depthFactor * (c.depthAmp * 2));
+                const totalScale = Math.max(0.65, baseDepthScale + c.hoverBoost + shakeScale);
+                const extraRotate = c.hovered ? 10 : 0;
 
-                const extraRotate = c.hovered ? 12 : 0;
+                const opacity = prefersReducedMotion
+                    ? 1
+                    : (0.82 + depthFactor * 0.18);
+                const zIndex = isShaking || c.hovered
+                    ? 15
+                    : (2 + Math.round(depthFactor * 7));
+
+                c.el.style.opacity = opacity.toFixed(2);
+                c.el.style.zIndex = String(zIndex);
                 c.el.style.transform =
                     `translate3d(${(c.x + shakeX).toFixed(1)}px, ${(c.y + shakeY).toFixed(1)}px, 0) ` +
                     `rotate(${(c.angle + extraRotate + shakeRot).toFixed(1)}deg) ` +
-                    `scale(${c.scale.toFixed(3)})`;
+                    `scale(${totalScale.toFixed(3)})`;
             }
 
             cookieAnimId = requestAnimationFrame(animateCookies);
@@ -711,7 +751,7 @@
             if (copyResetTimer) clearTimeout(copyResetTimer);
             copyBtn.innerText = "📋 Copiar frase";
 
-            const openDelayMs = prefersReducedMotion ? 0 : 170;
+            const openDelayMs = prefersReducedMotion ? 0 : 190;
 
             openModalTimer = setTimeout(() => {
                 if (!chosen) {
