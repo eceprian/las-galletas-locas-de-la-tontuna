@@ -30,6 +30,21 @@
 (+) La máquina de café de la oficina decidirá hoy regalarte el mejor capuchino del mundo sin cobrarte un céntimo.
 (+) El compañero más pesado de la oficina se irá de vacaciones exótico-místicas a una isla sin cobertura.
 (+) Encontrarás en el buzón una factura que resulta ser, por una extraña y milagrosa desviación cósmica, una devolución de dinero a tu favor.
+​(+) El algoritmo de tu vida hoy se equivoca a tu favor: te toca el último asiento de ventanilla sin haberlo pedido.
+​(+) Descubrirás que el tupper que dabas por perdido llevaba tres meses esperando en el fondo del armario, limpio y sin manchas.
+​(+) La conversación incómoda del ascensor durará exactamente dos pisos y terminará con un asentimiento cómplice.
+​(+) Hoy el autocorrector escribirá exactamente lo que querías decir, sin convertir tu mensaje en una confesión policial.
+​(+) Encontrarás una moneda en el suelo y, por una vez, no será de un país extinto ni de un carrito de supermercado.
+​(+) El café que prepares a las cuatro de la tarde tendrá la espuma perfecta, como si lo hubiera firmado un barista con bigote.
+​(+) Lograrás cerrar la cremallera de la mochila a la primera sin tener que pedir auxilio a tres transeúntes.
+​(+) Una paloma te ignorará olímpicamente, lo cual en tu historial ya cuenta como victoria diplomática.
+​(+) Descubrirás que el tupper que dabas por perdido llevaba tres meses esperando en el fondo del armario, limpio y sin manchas.
+​(+) La conversación incómoda del ascensor durará exactamente dos pisos y terminará con un asentimiento cómplice.
+​(+) Hoy el autocorrector escribirá exactamente lo que querías decir, sin convertir tu mensaje en una confesión policial.
+​(+) Encontrarás una moneda en el suelo y, por una vez, no será de un país extinto ni de un carrito de supermercado.
+​(+) El café que prepares a las cuatro de la tarde tendrá la espuma perfecta, como si lo hubiera firmado un barista con bigote.
+​(+) Lograrás cerrar la cremallera de la mochila a la primera sin tener que pedir auxilio a tres transeúntes.
+​(+) Una paloma te ignorará olímpicamente, lo cual en tu historial ya cuenta como victoria diplomática.
 (+) La impresora funcionará a la primera, sin atascarse y escaneando con la precisión de un láser suizo.
 (+) Alguien traerá bizcocho casero de chocolate y justo el primer trozo gigante con pepitas irá directo a tu mesa.
 (+) El aire acondicionado de la oficina se pondrá milagrosamente a tu temperatura ideal exacta de confort.
@@ -56,3 +71,11 @@
 (-) Tu jefe te llamará a su despacho a última hora del viernes solo para decirte: 'oye, una cosita rápida'.
 (-) Comprarás una bolsa de patatas fritas y, al abrirla, descubrirás que el 85% del contenido es aire puro y melancolía.
 (-) Tu perro elegirá el charco de barro más gigantesco del parque para revolcarse justo cinco minutos antes de volver a casa en coche.
+(-) Justo cuando te sientes a comer, sonará el timbre para un paquete que no es tuyo y que pesa como un yunque.
+​(-) La tapa del bolígrafo decidirá rodar debajo del único mueble que no se puede mover sin una grúa.
+​(-) El vídeo que necesitas ver para entender algo tardará tres segundos en cargar y cuarenta minutos en anuncios.
+​(-) Te cruzarás con alguien a quien saludaste hace cinco minutos y ambos fingiréis que el otro es un holograma.
+​(-) El microondas dejará el plato hirviendo por los bordes y congelado por el centro, fiel a su tradición.
+​(-) Recordarás una respuesta ingeniosa para una discusión que ocurrió en 2019.
+​(-) El cargador solo hará contacto si lo sujetas en un ángulo digno de la geometría no euclidiana.
+​(-) Alguien te dirá «solo es un momento» y el reloj de la pared empezará a ir hacia atrás.
