@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Galletas Locas de la Tontuna</title>
+
+    <!-- Open Graph para vistas previas en WhatsApp, Telegram, X... -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Galletas Locas de la Tontuna">
+    <meta property="og:description" content="Abre una galleta flotante y descubre si hoy te toca unicornio o drama cotidiano.">
+    <meta property="og:image" content="galleta-abierta.png">
+    <meta property="og:locale" content="es_ES">
+
     <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
     <style>
         body {
@@ -255,16 +263,24 @@
             background-color: #ff5e5e;
             color: white;
             border: none;
-            padding: 10px 20px;
-            font-size: 16px;
+            padding: 10px 18px;
+            font-size: 15px;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.15s;
         }
 
         .close-btn:hover {
             background-color: #e04343;
+        }
+
+        .copy-btn {
+            background-color: #5b6abf;
+        }
+
+        .copy-btn:hover {
+            background-color: #4957a8;
         }
 
         @media (max-width: 768px) {
@@ -316,8 +332,7 @@
         <img src="titulo-movil.png" alt="Galletas Locas de la Tontuna" class="header-mobile">
     </div>
 
-    <div class="play-area" id="skyArea">
-        </div>
+    <div class="play-area" id="skyArea"></div>
 
     <div class="stats-container">
         <div><span>Víctimas de la curiosidad: </span><span id="visit-counter" style="background: #222; color: #0ff; padding: 2px 8px; border-radius: 4px; font-weight: bold; letter-spacing: 1px;">0</span></div>
@@ -347,7 +362,8 @@
             <div id="fortuneText" class="fortune-strip">Cargando augurio...</div>
 
             <div class="modal-buttons">
-                <button class="close-btn" onclick="shareOnWhatsAppFortune()">💬 Compartir esta galleta</button>
+                <button class="close-btn copy-btn" id="copyBtn" onclick="copyFortune()">📋 Copiar frase</button>
+                <button class="close-btn" onclick="shareOnWhatsAppFortune()">💬 WhatsApp</button>
                 <button class="close-btn" onclick="closeModalDirect()">¡Otra galleta!</button>
             </div>
         </div>
@@ -362,28 +378,45 @@
         ];
 
         let fortunas = [];
+        let mazo = [];
+        let ultimoTexto = "";
+        let lastGlobalCookies = 0;
 
-        // Carga automática del archivo de texto augurios.txt
+        function refillDeck(excludeText = "") {
+            mazo = fortunas.map((_, i) => i);
+            for (let i = mazo.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mazo[i], mazo[j]] = [mazo[j], mazo[i]];
+            }
+            if (excludeText && mazo.length > 1 && fortunas[mazo[mazo.length - 1]].texto === excludeText) {
+                const swapIdx = Math.floor(Math.random() * (mazo.length - 1));
+                [mazo[mazo.length - 1], mazo[swapIdx]] = [mazo[swapIdx], mazo[mazo.length - 1]];
+            }
+        }
+
+        function drawFortune() {
+            if (fortunas.length === 0) return null;
+            if (mazo.length === 0) refillDeck(ultimoTexto);
+            const idx = mazo.pop();
+            const chosen = fortunas[idx];
+            ultimoTexto = chosen.texto;
+            return chosen;
+        }
+
+        // Carga automática y estricta de augurios.txt
         fetch('augurios.txt')
             .then(response => response.text())
             .then(data => {
-                let lineas = data.split('\n');
-                fortunas = lineas.map(linea => {
-                    let textoLimpio = linea.trim();
-                    let esNegativa = false;
-                    
-                    if (textoLimpio.startsWith('(-)')) {
-                        esNegativa = true;
-                        textoLimpio = textoLimpio.replace('(-)', '').trim();
-                    } else if (textoLimpio.startsWith('(+)')) {
-                        textoLimpio = textoLimpio.replace('(+)', '').trim();
-                    }
-
-                    return {
-                        texto: textoLimpio,
-                        tipo: esNegativa ? 'negativo' : 'positivo'
-                    };
-                }).filter(f => f.texto.length > 0);
+                fortunas = data
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(l => l.startsWith('(+)') || l.startsWith('(-)'))
+                    .map(l => ({
+                        tipo: l.startsWith('(-)') ? 'negativo' : 'positivo',
+                        texto: l.slice(3).trim()
+                    }))
+                    .filter(f => f.texto.length > 0);
+                refillDeck();
             })
             .catch(error => console.log("No se pudieron cargar los augurios:", error));
 
@@ -408,48 +441,52 @@
             }
         }
 
-        // --- CONTADORES GLOBALES (API Abacus) ---
+        // --- CONTADORES GLOBALES (API Abacus) con respaldo local ---
+        const NAMESPACE = "factoriabisturi_galletastontuna";
+        const LOCAL_COOKIE_KEY = "galletas_tontuna_fallback_count";
+
         async function initGlobalCounters() {
-            const namespace = "factoriabisturi_galletastontuna";
-            
-            // 1. Contador de Visitas Global
             try {
-                let response = await fetch(`https://abacus.jasoncameron.dev/hit/${namespace}/visitas`);
-                let data = await response.json();
+                const res = await fetch(`https://abacus.jasoncameron.dev/hit/${NAMESPACE}/visitas`);
+                const data = await res.json();
                 if (data && data.value !== undefined) {
                     document.getElementById('visit-counter').innerText = data.value;
-                } else {
-                    document.getElementById('visit-counter').innerText = "0";
                 }
             } catch (e) {
                 document.getElementById('visit-counter').innerText = "0";
             }
 
-            // 2. Contador de Galletas Rotas Global inicial
             try {
-                let response = await fetch(`https://abacus.jasoncameron.dev/get/${namespace}/galletas`);
-                let data = await response.json();
+                const res = await fetch(`https://abacus.jasoncameron.dev/get/${NAMESPACE}/galletas`);
+                const data = await res.json();
                 if (data && data.value !== undefined) {
-                    document.getElementById('cookie-counter').innerText = data.value;
-                } else {
-                    document.getElementById('cookie-counter').innerText = "0";
+                    lastGlobalCookies = Number(data.value) || 0;
+                    document.getElementById('cookie-counter').innerText = lastGlobalCookies;
+                    localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
+                    return;
                 }
-            } catch (e) {
-                document.getElementById('cookie-counter').innerText = "0";
-            }
+            } catch (e) { /* usa respaldo local */ }
+
+            const cached = Number(localStorage.getItem(LOCAL_COOKIE_KEY) || "0");
+            lastGlobalCookies = cached;
+            document.getElementById('cookie-counter').innerText = cached;
         }
 
         async function incrementGlobalCookies() {
-            const namespace = "factoriabisturi_galletastontuna";
             try {
-                let response = await fetch(`https://abacus.jasoncameron.dev/hit/${namespace}/galletas`);
-                let data = await response.json();
+                const res = await fetch(`https://abacus.jasoncameron.dev/hit/${NAMESPACE}/galletas`);
+                const data = await res.json();
                 if (data && data.value !== undefined) {
-                    document.getElementById('cookie-counter').innerText = data.value;
+                    lastGlobalCookies = Number(data.value) || (lastGlobalCookies + 1);
+                    document.getElementById('cookie-counter').innerText = lastGlobalCookies;
+                    localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
+                    return;
                 }
-            } catch (e) {
-                console.log("Error al sumar galleta global");
-            }
+            } catch (e) { /* respaldo si falla Abacus */ }
+
+            lastGlobalCookies += 1;
+            document.getElementById('cookie-counter').innerText = lastGlobalCookies;
+            localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
         }
 
         window.onload = function() {
@@ -464,11 +501,9 @@
 
                 const randomTop = Math.random() * 80;
                 const randomLeft = Math.random() * 90;
-                
-                const randomSize = isMobile 
-                    ? Math.floor(Math.random() * 31) + 45 
-                    : Math.floor(Math.random() * 51) + 70; 
-
+                const randomSize = isMobile
+                    ? Math.floor(Math.random() * 31) + 45
+                    : Math.floor(Math.random() * 51) + 70;
                 const randomDuration = (Math.random() * 2 + 2.5).toFixed(1);
                 const randomDelay = (Math.random() * 4).toFixed(1);
 
@@ -479,11 +514,9 @@
                 img.style.animationDelay = randomDelay + 's';
 
                 img.onclick = openFortune;
-
                 skyArea.appendChild(img);
             }
 
-            // Inicializar contadores
             initGlobalCounters();
         };
 
@@ -493,26 +526,29 @@
 
             incrementGlobalCookies();
 
-            if (fortunas.length === 0) {
+            const chosen = drawFortune();
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.innerText = "📋 Copiar frase";
+
+            if (!chosen) {
                 document.getElementById('fortuneText').innerText = "Cargando augurios o archivo vacío...";
                 document.getElementById('fortuneModal').style.display = 'flex';
                 return;
             }
 
-            const randomFortune = fortunas[Math.floor(Math.random() * fortunas.length)];
-            document.getElementById('fortuneText').innerText = randomFortune.texto;
+            document.getElementById('fortuneText').innerText = chosen.texto;
 
             const companionElement = document.getElementById('companionImg');
             const fxElement = document.getElementById('modalFx');
-            
-            if (randomFortune.tipo === "negativo") {
+
+            if (chosen.tipo === "negativo") {
                 companionElement.src = "oni.png";
-                fxElement.innerText = "⛈️"; 
+                fxElement.innerText = "⛈️";
                 soundFart.currentTime = 0;
                 soundFart.play().catch(e => console.log("Audio pedo bloqueado"));
             } else {
                 companionElement.src = "unicornio.png";
-                fxElement.innerText = "✨"; 
+                fxElement.innerText = "✨";
                 soundApplause.currentTime = 0;
                 soundApplause.play().catch(e => console.log("Audio aplauso bloqueado"));
             }
@@ -520,7 +556,7 @@
             document.getElementById('fortuneModal').style.display = 'flex';
         }
 
-        function closeModal(event) {
+        function closeModal() {
             document.getElementById('fortuneModal').style.display = 'none';
         }
 
@@ -528,21 +564,9 @@
             document.getElementById('fortuneModal').style.display = 'none';
         }
 
-        function shareOnWhatsAppPrincipal() {
-            const texto = "¡Ven a elegir tu Galleta Loca de la Tontuna para hoy y descubre en este antro de tontuna si estás de suerte! 🥠✨ Pruébalo aquí: " + window.location.href;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
-        }
+        function copyFortune() {
+            const texto = document.getElementById('fortuneText').innerText;
+            const copyBtn = document.getElementById('copyBtn');
+            const msg = `🥠 "${texto}" — Galletas Locas de la Tontuna`;
 
-        function shareOnWhatsAppFortune() {
-            const prediccionActual = document.getElementById('fortuneText').innerText;
-            const texto = "✨ *¡Mira el augurio que me ha tocado en las Galletas Locas de la Tontuna!* 🥠✨\n\n" +
-                          "┌─────────────────────────┐\n" +
-                          "  *" + prediccionActual + "*\n" +
-                          "└─────────────────────────┘\n\n" +
-                          "Elige tu galleta de la tontuna aquí: " + window.location.href;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
-        }
-    </script>
-
-</body>
-</html>
+            if (navigator.clipboard && 
