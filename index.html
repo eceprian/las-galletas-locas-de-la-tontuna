@@ -387,6 +387,8 @@
         let lastGlobalCookies = 0;
         let copyResetTimer = null;
         let reactionAudioTimer = null;
+        let openModalTimer = null;
+        let isOpeningFortune = false;
 
         function refillDeck(excludeText = "") {
             mazo = fortunas.map((_, i) => i);
@@ -507,6 +509,12 @@
         let lastFrameTime = 0;
         const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+        function triggerCookieShake(cookieState) {
+            if (!cookieState || prefersReducedMotion) return;
+            cookieState.shakeTimer = 0.18;
+            cookieState.shakeAmp = 7;
+        }
+
         function createFloatingCookies() {
             const skyArea = document.getElementById('skyArea');
             skyArea.innerHTML = "";
@@ -548,7 +556,9 @@
                     spinSpeed: (Math.random() * 24 - 12),
                     driftTimer: Math.random() * 2.5 + 1.0,
                     hovered: false,
-                    scale: 1
+                    scale: 1,
+                    shakeTimer: 0,
+                    shakeAmp: 0
                 };
 
                 img.addEventListener('pointerenter', () => {
@@ -559,7 +569,7 @@
                     cookieState.hovered = false;
                     img.style.zIndex = '';
                 });
-                img.onclick = openFortune;
+                img.onclick = () => openFortune(cookieState);
 
                 img.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${cookieState.angle.toFixed(1)}deg) scale(1)`;
                 skyArea.appendChild(img);
@@ -614,13 +624,25 @@
                     }
                 }
 
+                let shakeX = 0;
+                let shakeY = 0;
+                let shakeRot = 0;
+                if (c.shakeTimer > 0) {
+                    const progress = c.shakeTimer / 0.18;
+                    const wave = Math.sin(now * 0.09);
+                    shakeX = wave * c.shakeAmp * progress;
+                    shakeY = Math.cos(now * 0.07) * (c.shakeAmp * 0.45) * progress;
+                    shakeRot = wave * 14 * progress;
+                    c.shakeTimer = Math.max(0, c.shakeTimer - dt);
+                }
+
                 const targetScale = c.hovered ? 1.25 : 1;
                 c.scale += (targetScale - c.scale) * Math.min(1, dt * 14);
 
                 const extraRotate = c.hovered ? 12 : 0;
                 c.el.style.transform =
-                    `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) ` +
-                    `rotate(${(c.angle + extraRotate).toFixed(1)}deg) ` +
+                    `translate3d(${(c.x + shakeX).toFixed(1)}px, ${(c.y + shakeY).toFixed(1)}px, 0) ` +
+                    `rotate(${(c.angle + extraRotate + shakeRot).toFixed(1)}deg) ` +
                     `scale(${c.scale.toFixed(3)})`;
             }
 
@@ -662,13 +684,22 @@
             audioEl.play().catch(e => console.log(logLabel));
         }
 
-        function openFortune() {
+        function openFortune(cookieState = null) {
+            if (isOpeningFortune) return;
+            isOpeningFortune = true;
+
             if (reactionAudioTimer) {
                 clearTimeout(reactionAudioTimer);
                 reactionAudioTimer = null;
             }
+            if (openModalTimer) {
+                clearTimeout(openModalTimer);
+                openModalTimer = null;
+            }
             soundApplause.pause();
             soundFart.pause();
+
+            triggerCookieShake(cookieState);
 
             soundCrush.currentTime = 0;
             soundCrush.play().catch(e => console.log("Audio crujido bloqueado"));
@@ -680,33 +711,39 @@
             if (copyResetTimer) clearTimeout(copyResetTimer);
             copyBtn.innerText = "📋 Copiar frase";
 
-            if (!chosen) {
-                document.getElementById('fortuneText').innerText = "Cargando augurios o archivo vacío...";
+            const openDelayMs = prefersReducedMotion ? 0 : 170;
+
+            openModalTimer = setTimeout(() => {
+                if (!chosen) {
+                    document.getElementById('fortuneText').innerText = "Cargando augurios o archivo vacío...";
+                    document.getElementById('fortuneModal').style.display = 'flex';
+                    isOpeningFortune = false;
+                    return;
+                }
+
+                document.getElementById('fortuneText').innerText = chosen.texto;
+
+                const companionElement = document.getElementById('companionImg');
+                const fxElement = document.getElementById('modalFx');
+                const reactionDelayMs = 320;
+
+                if (chosen.tipo === "negativo") {
+                    companionElement.src = "oni.png";
+                    fxElement.innerText = "⛈️";
+                    reactionAudioTimer = setTimeout(() => {
+                        playReactionSound(soundFart, "Audio pedo bloqueado");
+                    }, reactionDelayMs);
+                } else {
+                    companionElement.src = "unicornio.png";
+                    fxElement.innerText = "✨";
+                    reactionAudioTimer = setTimeout(() => {
+                        playReactionSound(soundApplause, "Audio aplauso bloqueado");
+                    }, reactionDelayMs);
+                }
+
                 document.getElementById('fortuneModal').style.display = 'flex';
-                return;
-            }
-
-            document.getElementById('fortuneText').innerText = chosen.texto;
-
-            const companionElement = document.getElementById('companionImg');
-            const fxElement = document.getElementById('modalFx');
-            const reactionDelayMs = 320;
-
-            if (chosen.tipo === "negativo") {
-                companionElement.src = "oni.png";
-                fxElement.innerText = "⛈️";
-                reactionAudioTimer = setTimeout(() => {
-                    playReactionSound(soundFart, "Audio pedo bloqueado");
-                }, reactionDelayMs);
-            } else {
-                companionElement.src = "unicornio.png";
-                fxElement.innerText = "✨";
-                reactionAudioTimer = setTimeout(() => {
-                    playReactionSound(soundApplause, "Audio aplauso bloqueado");
-                }, reactionDelayMs);
-            }
-
-            document.getElementById('fortuneModal').style.display = 'flex';
+                isOpeningFortune = false;
+            }, openDelayMs);
         }
 
         function closeModal() {
