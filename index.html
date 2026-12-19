@@ -7,9 +7,10 @@
 
     <!-- Open Graph para vistas previas en WhatsApp, Telegram, X... -->
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eceprian.github.io/las-galletas-locas-de-la-tontuna/">
     <meta property="og:title" content="Galletas Locas de la Tontuna">
     <meta property="og:description" content="Abre una galleta flotante y descubre si hoy te toca unicornio o drama cotidiano.">
-    <meta property="og:image" content="galleta-abierta.png">
+    <meta property="og:image" content="https://eceprian.github.io/las-galletas-locas-de-la-tontuna/galleta-abierta.png">
     <meta property="og:locale" content="es_ES">
 
     <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
@@ -283,6 +284,14 @@
             background-color: #4957a8;
         }
 
+        .whatsapp-btn {
+            background-color: #25d366;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: #20ba5a;
+        }
+
         @media (max-width: 768px) {
             body {
                 padding: 10px;
@@ -363,13 +372,15 @@
 
             <div class="modal-buttons">
                 <button class="close-btn copy-btn" id="copyBtn" onclick="copyFortune()">📋 Copiar frase</button>
-                <button class="close-btn" onclick="shareOnWhatsAppFortune()">💬 WhatsApp</button>
-                <button class="close-btn" onclick="closeModalDirect()">¡Otra galleta!</button>
+                <button class="close-btn whatsapp-btn" onclick="shareOnWhatsAppFortune()">💬 WhatsApp</button>
+                <button class="close-btn" onclick="closeModalDirect()">¡Masacrar otra galleta!</button>
             </div>
         </div>
     </div>
 
     <script>
+        const GAME_URL = "https://eceprian.github.io/las-galletas-locas-de-la-tontuna/";
+
         const cookieImages = [
             "galletita01.png",
             "galletita02.png",
@@ -377,10 +388,16 @@
             "galletita04.png"
         ];
 
+        const fallbackFortunas = [
+            { tipo: "positivo", texto: "Hoy el universo te debe un café gratis y cero dramas." },
+            { tipo: "negativo", texto: "Tu Wi-Fi se acordará de tu existencia justo cuando más prisa tengas." }
+        ];
+
         let fortunas = [];
         let mazo = [];
         let ultimoTexto = "";
         let lastGlobalCookies = 0;
+        let copyResetTimer = null;
 
         function refillDeck(excludeText = "") {
             mazo = fortunas.map((_, i) => i);
@@ -403,11 +420,14 @@
             return chosen;
         }
 
-        // Carga automática y estricta de augurios.txt
+        // Carga automática y estricta de augurios.txt con respaldo
         fetch('augurios.txt')
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response.text();
+            })
             .then(data => {
-                fortunas = data
+                const parsed = data
                     .split(/\r?\n/)
                     .map(l => l.trim())
                     .filter(l => l.startsWith('(+)') || l.startsWith('(-)'))
@@ -416,9 +436,15 @@
                         texto: l.slice(3).trim()
                     }))
                     .filter(f => f.texto.length > 0);
+
+                fortunas = parsed.length > 0 ? parsed : fallbackFortunas;
                 refillDeck();
             })
-            .catch(error => console.log("No se pudieron cargar los augurios:", error));
+            .catch(error => {
+                console.log("No se pudieron cargar los augurios, usando respaldo:", error);
+                fortunas = fallbackFortunas;
+                refillDeck();
+            });
 
         let musicStarted = false;
         const music = document.getElementById('bgMusic');
@@ -520,6 +546,13 @@
             initGlobalCounters();
         };
 
+        function resetCopyButtonSoon(btn) {
+            if (copyResetTimer) clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(() => {
+                btn.innerText = "📋 Copiar frase";
+            }, 2000);
+        }
+
         function openFortune() {
             soundCrush.currentTime = 0;
             soundCrush.play().catch(e => console.log("Audio crujido bloqueado"));
@@ -528,6 +561,7 @@
 
             const chosen = drawFortune();
             const copyBtn = document.getElementById('copyBtn');
+            if (copyResetTimer) clearTimeout(copyResetTimer);
             copyBtn.innerText = "📋 Copiar frase";
 
             if (!chosen) {
@@ -564,14 +598,29 @@
             document.getElementById('fortuneModal').style.display = 'none';
         }
 
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModalDirect();
+            }
+        });
+
+        function buildShareMessage(prediccionActual) {
+            return (
+                "✨ *¡Mira el augurio que me ha tocado en las Galletas Locas de la Tontuna!* 🥠✨\n\n" +
+                prediccionActual + "\n\n" +
+                "Elige tu galleta de la tontuna aquí: " + GAME_URL
+            );
+        }
+
         function copyFortune() {
             const texto = document.getElementById('fortuneText').innerText;
             const copyBtn = document.getElementById('copyBtn');
-            const msg = `🥠 "${texto}" — Galletas Locas de la Tontuna`;
+            const msg = buildShareMessage(texto).replace(/\*/g, "");
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(msg).then(() => {
                     copyBtn.innerText = "¡Copiada!";
+                    resetCopyButtonSoon(copyBtn);
                 }).catch(() => fallbackCopy(msg, copyBtn));
             } else {
                 fallbackCopy(msg, copyBtn);
@@ -592,16 +641,17 @@
                 btn.innerText = "No se pudo";
             }
             document.body.removeChild(ta);
+            resetCopyButtonSoon(btn);
         }
 
         function shareOnWhatsAppPrincipal() {
-            const texto = "¡Ven a elegir tu Galleta Loca de la Tontuna para hoy y descubre en este antro de tontuna si estás de suerte! 🥠✨ Pruébalo aquí: " + window.location.href;
+            const texto = "¡Ven a elegir tu Galleta Loca de la Tontuna para hoy y descubre en este antro de tontuna si estás de suerte! 🥠✨ Pruébalo aquí: " + GAME_URL;
             window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
         }
 
         function shareOnWhatsAppFortune() {
             const prediccionActual = document.getElementById('fortuneText').innerText;
-            const texto = "🥠 *Galletas Locas de la Tontuna*\n\n\"" + prediccionActual + "\"\n\nAbre la tuya: " + window.location.href;
+            const texto = buildShareMessage(prediccionActual);
             window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
         }
     </script>
