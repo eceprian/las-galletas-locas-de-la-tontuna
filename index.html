@@ -386,6 +386,7 @@
         let ultimoTexto = "";
         let lastGlobalCookies = 0;
         let copyResetTimer = null;
+        let reactionAudioTimer = null;
 
         function refillDeck(excludeText = "") {
             mazo = fortunas.map((_, i) => i);
@@ -656,7 +657,19 @@
             }, 2000);
         }
 
+        function playReactionSound(audioEl, logLabel) {
+            audioEl.currentTime = 0;
+            audioEl.play().catch(e => console.log(logLabel));
+        }
+
         function openFortune() {
+            if (reactionAudioTimer) {
+                clearTimeout(reactionAudioTimer);
+                reactionAudioTimer = null;
+            }
+            soundApplause.pause();
+            soundFart.pause();
+
             soundCrush.currentTime = 0;
             soundCrush.play().catch(e => console.log("Audio crujido bloqueado"));
 
@@ -677,17 +690,20 @@
 
             const companionElement = document.getElementById('companionImg');
             const fxElement = document.getElementById('modalFx');
+            const reactionDelayMs = 320;
 
             if (chosen.tipo === "negativo") {
                 companionElement.src = "oni.png";
                 fxElement.innerText = "⛈️";
-                soundFart.currentTime = 0;
-                soundFart.play().catch(e => console.log("Audio pedo bloqueado"));
+                reactionAudioTimer = setTimeout(() => {
+                    playReactionSound(soundFart, "Audio pedo bloqueado");
+                }, reactionDelayMs);
             } else {
                 companionElement.src = "unicornio.png";
                 fxElement.innerText = "✨";
-                soundApplause.currentTime = 0;
-                soundApplause.play().catch(e => console.log("Audio aplauso bloqueado"));
+                reactionAudioTimer = setTimeout(() => {
+                    playReactionSound(soundApplause, "Audio aplauso bloqueado");
+                }, reactionDelayMs);
             }
 
             document.getElementById('fortuneModal').style.display = 'flex';
