@@ -299,6 +299,125 @@
 (+) Respira hondo, que el cargador ha decidido cooperar sin hacer posturas raras.
 (+) Pequeños milagros: el ascensor baja justo cuando aprietas el botón.
 (+) Paz mental garantizada si dejas ese mensaje para responderlo con calma.
+(+) El buzón del cartero te abrirá un portal a Narnia en vez de traer otra multa de aparcamiento.
+(+) La lavadora centrifugará en silencio absoluto, como un monje tibetano con calcetines limpios.
+(+) El panadero te regalará un chusco caliente por pura simpatía de barrio.
+(+) La app de transporte dirá que tu tren llega en un minuto y, por una vez, no estará mintiendo.
+(+) El aguacate estará en su punto exacto de cremosidad sin que tengas que tocarlo como un perito.
+(+) El termostato de casa obedecerá a la primera sin montar una tertulia sobre el precio del gas.
+(+) La farmacia de guardia tendrá exactamente el jarabe que necesitas sin hacerte recorrer medio distrito.
+(+) El cable HDMI entrará a la primera sin que tengas que girar la tele como un volante.
+(+) La sartén soltará la tortilla entera con un giro de muñeca digno de teleprompter.
+(+) El vecino de enfrente regará sus geranios sin mojar tu ropa tendida.
+(+) El código de barras escaneará al primer pitido y el cajero no te mirará con sospecha.
+(+) El gorro de lana no te dejará electricidad estática ni cara de león asustado.
+(+) La cucharilla del café no se hundirá hasta el fondo como un submarino soviético.
+(+) La fila de la pescadería avanzará a velocidad de vértigo y te tocará el corte bueno.
+(+) El despertador sonará con una melodía amable y no con el claxon de un ferry.
+(+) La tapa del yogur saldrá limpia sin dejar ni un gramo de nostalgia pegado.
+(+) El GPS te ahorrará tres semáforos con un atajo que parece sacado de un cuento.
+(+) El recibo de la luz vendrá tan bajo que dudarás de si tienes electricidad.
+(+) El bolígrafo de la oficina tendrá tinta azul intensa y no babeará sobre el papel.
+(+) Quien guarda una aceituna en el bolsillo siempre tiene un aperitivo de emergencia para negociar con el destino.
+(+) Más vale un tupper con tapa cómplice que diez agendas llenas de promesas sin café.
+(+) Quien no discute con el termostato alcanza la paz antes de que llegue la factura.
+(+) A buen entendedor, un silencio en el grupo de vecinos vale más que tres actas notariales.
+(+) Quien sabe esperar a que el pan pierda la rabia salva el paladar y el matrimonio.
+(+) No hay brújula más fina que el olfato de quien reconoce el olor a tortilla recién cuajada.
+(+) Quien dobla el cable con cariño recibe tres metros de dignidad en el próximo viaje.
+(+) Más vale un desvío con sombra de tilo que una autopista llena de prisas ajenas.
+(+) Quien deja el cargador a mano no reza frente al enchufe a las once de la noche.
+(+) A veces el mejor consejo financiero es cerrar el carrito antes de que el algoritmo hable.
+(+) El cosmos ha alineado tus átomos con el único asiento que no chirría en todo el vagón.
+(+) Tu yo de otra dimensión ya pagó ese café y te deja la propina como un eco amable.
+(+) El silencio entre dos notificaciones es hoy un templo donde cabe toda tu paciencia.
+(+) La gravedad te concede una tregua simbólica: hoy subes las escaleras sin pesarle al alma.
+(+) Un hilo invisible une tu mano con el mando exacto antes de que la mente termine la pregunta.
+(+) La hora espejo no es casualidad: el universo te guiña un ojo para que sueltes el reloj.
+(+) Hoy el tiempo se curva a tu favor y estira diez minutos de siesta dentro de un suspiro.
+(+) Tu aura emite una frecuencia tan limpia que hasta el router deja de fingir demencia.
+(+) El eco de una buena decisión pasada vuelve hoy disfrazado de semáforo en verde.
+(+) La nada te devuelve un billete olvidado solo para recordarte que la materia aún te quiere.
+(+) Aquí está Johnny... pero para traerte el paquete en mano justo cuando te iba a tocar bajar a recogerlo.
+(+) No hay cuchara, y hoy tampoco hace falta: el yogur sale limpio al primer golpe sin manchar el borde.
+(+) Sigue al conejo blanco, que hoy te lleva directo a la única fila del súper sin gente ni carros bloqueados.
+(+) Que el hombre que no tiene prisa se quede tranquilo: hoy el tren espera con la puerta abierta solo para ti.
+(+) Acompáñame, si quieres vivir... o al menos si quieres llegar antes de que cierren la panadería.
+(+) Mi nombre es Nadie, pero hoy en la ventanilla te atenderán como si fueras el alcalde del barrio.
+(+) Yo no soy un hombre inteligente, pero sé lo que es una buena siesta sin despertador en martes.
+(+) Un gran poder conlleva una gran responsabilidad, pero hoy solo te toca decidir si pides café solo o cortado.
+(+) La verdad está ahí fuera, y resulta que el boleto premiado estaba doblado en el fondo de la cartera.
+(+) Nos vamos a necesitar unas cuantas rondas, porque hoy el grupo de WhatsApp ha resuelto el plan en dos mensajes.
+(+) La prenda que elijas a ciegas te sentará tan bien que parecerá hecha a medida sin pasar por modista.
+(+) Los bolsillos de tu pantalón hoy serán reales, profundos y capaces de albergar llaves, cartera y un snack de emergencia.
+(+) Estrenarás calzado hoy con la suavidad de una nube y cero rozaduras en el talón.
+(+) La etiqueta del cuello vendrá cosida con seda y no te pedirá una tijera de urgencia a mitad de la calle.
+(+) Los cordones se atarán al primer nudo y aguantarán toda la jornada sin pedir tregua.
+(+) El tejido de tu camiseta repelerá las salpicaduras de salsa como si llevara un escudo diplomático.
+(+) Encontrarás una chaqueta de entretiempo con la temperatura exacta para no cocerte en el metro ni helarte en la esquina.
+(+) La cremallera del abrigo subirá suave como un suspiro sin morder ni un hilo.
+(+) La ropa de la silla se ordenará sola en el armario por un milagro de disciplina doméstica.
+(+) El calcetín que elijas hoy tendrá el elástico firme pero amable, sin dejar marcas de mapa en el tobillo.
+(-) El pantalón tendrá bolsillos decorativos tan falsos que ni un chicle cabrá dentro.
+(-) La etiqueta de la nuca rascará como una lija industrial justo cuando no puedas quitártela.
+(-) Estrenarás zapatillas y el talón organizará una manifestación de ampollas antes del segundo semáforo.
+(-) Un cordón se desatará en el tramo más concurrido de la acera, justo cuando lleves las manos ocupadas.
+(-) La manga de la camisa se enganchará en el pomo de la puerta con ganas de venganza.
+(-) La cremallera de la sudadera se quedará atascada a mitad de camino, obligándote a un baile de contorsión.
+(-) La prenda negra atraerá cada pelusa, pelo de mascota y mota de polvo del código postal.
+(-) La media o el calcetín se escurrirá hacia la punta del zapato formando un acordeón incómodo.
+(-) La lluvia caerá justo sobre el tejido más difícil de secar que posees.
+(-) El botón de la cintura decidirá saltar en órbita en el peor momento de la comida.
+(-) Que sepas que te estoy viendo, Wazowski... y no has cerrado ni una sola pestaña desde el mes pasado.
+(-) Alguien tendrá que pagar por esto, probablemente tu dedo gordo tras chocar con la pata de la cama a oscuras.
+(-) No hay lugar para los débiles, dijo la cremallera de tu maleta justo antes de declarar huelga general.
+(-) El invierno ya está aquí, y tu radiador ha decidido rendirle homenaje funcionando solo por las noches.
+(-) Dame el dinero, o mejor aún, dame una explicación de por qué desaparece siempre el mismo calcetín.
+(-) ¿Por qué nos caemos? Para que todo el pasillo nos mire fingir que solo estábamos atándonos el cordón.
+(-) Estoy a una distancia peligrosamente corta de perder los nervios con esta música de espera en bucle.
+(-) A veces el abismo también te devuelve la mirada, sobre todo cuando abres el recibo de la luz.
+(-) No podemos parar aquí, esto es tierra de murciélagos... dijo el GPS antes de meterte por un callejón sin salida.
+(-) Te lo prometo, no volveré a pasar hambre... hasta las once de la noche, que se acabará el pan de golpe.
+
+(-) El universo ha decidido comprobar tu resistencia abriendo un abismo justo frente a tu batería al 1%.
+(-) Un bucle temporal te condena a escuchar el mismo «un momento» en tres realidades paralelas.
+(-) La entropía ha tomado posesión de tus cables y exige un tributo de media hora de desenredo.
+(-) Tu sombra se adelanta tres pasos para saludar a un conocido cuyo nombre has borrado del multiverso.
+(-) El destino lee tu borrador mental y lo envía al vacío antes de que exista en este plano.
+(-) Una fisura en el continuo espacio-tiempo hace que el ascensor pare en pisos que no figuran en el plano.
+(-) El karma cobra hoy intereses compuestos por aquella vez que dijiste «sí» sin consultar a tu yo futuro.
+(-) La memoria colectiva te obliga a recordar una vergüenza de hace diez años justo cuando intentas disolverte en el colchón.
+(-) El algoritmo actúa como un oráculo rencoroso y te muestra el eco de lo que no compraste.
+(-) La sustancia de tus planes se evapora al contacto con la realidad del lunes a las ocho.
+(-) Quien jura que «son dos minutos» firma un contrato de arrendamiento con la sala de espera.
+(-) Quien abre la nevera sin hambre solo consigue que la mayonesa le juzgue en silencio.
+(-) A perro flaco, todo son pulgas; a mochila llena, todo son nudos de auriculares.
+(-) Quien confía en el «abre fácil» acaba negociando con unas tijeras desafiladas.
+(-) Más vale llegar tarde que llegar pronto... salvo si el tren cierra puertas con vocación de guillotina.
+(-) Quien no mira el suelo al caminar descubre el verdadero carácter de las baldosas flojas.
+(-) Quien promete leerlo «luego» entierra el mensaje en una fosa común de pestañas abiertas.
+(-) A quien madruga, el bar le recibe con la persiana a medio bajar y el barista sin alma.
+(-) Quien compra un aguacate por impulso inaugura una cuenta atrás de seis minutos.
+(-) Quien guarda un secreto en un audio de voz invita al drama a sentarse a la mesa.
+(-) El buzón del cartero solo tragará cartas de bancos que ya ni recuerdas haber saludado.
+(-) La lavadora centrifugará con tal furia que el barrio entero pensará que estás domesticando un tractor.
+(-) El panadero te dará la barra más dura de la semana, ideal para defenderte de una gaviota.
+(-) La app de transporte cambiará tu andén tres veces solo para poner a prueba tu cardio.
+(-) El aguacate pasará de piedra a sopa de cemento mientras lees este augurio.
+(-) El termostato de casa alternará entre sauna finlandesa y nevera de morgue cada diez minutos.
+(-) La farmacia de guardia te pedirá un croquis firmado por Hipócrates para darte una tirita.
+(-) El cable HDMI proyectará tu pantalla en el techo de la escalera comunitaria.
+(-) La sartén se quedará con la mitad de la tortilla como rehén emocional.
+(-) El vecino de enfrente regará sus geranios apuntando directamente a tu ventana abierta.
+(-) El código de barras no existirá en este plano dimensional y tendrás que esperar al jefe de sección.
+(-) El gorro de lana te cargará tanto que encenderás las farolas al pasar.
+(-) La cucharilla del café desaparecerá dentro del vaso como por un truco de magia barata.
+(-) La fila de la pescadería se paralizará por un debate filosófico sobre doradas.
+(-) El despertador sonará dos horas antes por un huso horario inventado por tu almohada.
+(-) La tapa del yogur se romperá en tres lengüetas inútiles y te salpicará la manga.
+(-) El GPS te meterá por un callejón sin salida custodiado por tres cabras con mala cara.
+(-) El recibo de la luz incluirá un cargo por «respirar cerca del contador».
+(-) El bolígrafo de la oficina solo escribirá si lo calientas con un mechero imaginario.
 (-) Como un tren sin frenos, así llega la bandeja de entrada un lunes por la mañana.
 (-) Ni fu ni fa, pero la batería ha bajado del 15% al 2% en tres segundos.
 (-) Drama innecesario: se acaba el azúcar justo cuando ya tenías la cuchara en el aire.
