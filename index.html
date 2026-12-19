@@ -604,7 +604,7 @@
             }
         });
 
-                        function buildShareMessage(prediccionActual) {
+        function buildShareMessage(prediccionActual) {
             const frase = (prediccionActual || "").trim();
             return (
                 "✨ *¡Mira el augurio que me ha tocado en las Galletas Locas de la Tontuna!* 🥠✨\n\n" +
@@ -613,10 +613,29 @@
             );
         }
 
+        function buildShareMessage(prediccionActual) {
+            const frase = (prediccionActual || "").trim();
+            return (
+                "✨ *¡Mira el augurio que me ha tocado en las Galletas Locas de la Tontuna!* 🥠✨\n\n" +
+                "*" + frase + "*\n\n" +
+                "Elige tu galleta de la tontuna aquí: " + GAME_URL
+            );
+        }
+
         function copyFortune() {
             const texto = document.getElementById('fortuneText').innerText;
             const copyBtn = document.getElementById('copyBtn');
-            const msg = buildShareMessage(texto).replace(/\*/g, "");
+            const msg = buildShareMessage(texto); // Conserva *...* para que WhatsApp lo ponga en negrita
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).then(() => {
+                    copyBtn.innerText = "¡Copiada!";
+                    resetCopyButtonSoon(copyBtn);
+                }).catch(() => fallbackCopy(msg, copyBtn));
+            } else {
+                fallbackCopy(msg, copyBtn);
+            }
+        }
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(msg).then(() => {
