@@ -1,857 +1,595 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galletas Locas de la Tontuna</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galletas Locas de la Tontuna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f7efe2;
+      --bg-bottom: #ead8be;
+      --ink: #2b1d14;
+      --muted: #6c5748;
+      --paper: #fffaf0;
+      --accent: #b84a27;
+      --accent-dark: #8d3418;
+      --shadow: 0 18px 40px rgba(43, 29, 20, 0.16);
+    }
 
-    <!-- Open Graph para vistas previas en WhatsApp, Telegram, X... -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://eceprian.github.io/las-galletas-locas-de-la-tontuna/">
-    <meta property="og:title" content="Galletas Locas de la Tontuna">
-    <meta property="og:description" content="Abre una galleta flotante y descubre si hoy te toca unicornio o drama cotidiano.">
-    <meta property="og:image" content="https://eceprian.github.io/las-galletas-locas-de-la-tontuna/galleta-abierta.png">
-    <meta property="og:locale" content="es_ES">
+    * {
+      box-sizing: border-box;
+    }
 
-    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #fff9fb;
-            background-image: radial-gradient(#ffd1dc 15%, transparent 16%), radial-gradient(#ffd1dc 15%, transparent 16%);
-            background-size: 30px 30px;
-            background-position: 0 0, 15px 15px;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 20%, var(--bg-top), var(--bg-bottom));
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .header-container {
-            max-width: 800px;
-            margin: 0 auto 20px auto;
-            position: relative;
-        }
+    .hud {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      background: rgba(255, 250, 240, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(43, 29, 20, 0.12);
+      border-radius: 999px;
+      padding: 8px 18px;
+      box-shadow: 0 8px 24px rgba(43, 29, 20, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
 
-        .header-desktop {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
+    .hud span.dot {
+      opacity: 0.4;
+    }
 
-        .header-mobile {
-            display: none;
-            width: 100%;
-            max-width: 420px;
-            height: auto;
-            margin: 0 auto;
-        }
+    .field {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
 
-        .music-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #ff5e5e;
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            font-size: 22px;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            z-index: 2000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s, background 0.2s;
-        }
+    .cookie {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 84px;
+      height: 84px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-origin: center center;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 10px 14px rgba(43, 29, 20, 0.2));
+    }
 
-        .music-toggle:hover {
-            transform: scale(1.1);
-            background: #e04343;
-        }
+    .cookie img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
 
-        .play-area {
-            position: relative;
-            background-color: #d4f0fc;
-            border-radius: 20px;
-            max-width: 950px;
-            height: 500px;
-            margin: 0 auto;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            border: 4px dashed #ff94b8;
-        }
+    .cookie.shaking {
+      animation: cookieShake 0.19s linear infinite;
+    }
 
-        .floating-cookie {
-            position: absolute;
-            top: 0;
-            left: 0;
-            cursor: pointer;
-            object-fit: contain;
-            will-change: transform, opacity;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+    @keyframes cookieShake {
+      0%   { transform: translate3d(var(--x, 0px), var(--y, 0px), 0) scale(var(--s, 1)) rotate(calc(var(--r, 0deg) - 7deg)); }
+      25%  { transform: translate3d(calc(var(--x, 0px) + 4px), calc(var(--y, 0px) - 3px), 0) scale(calc(var(--s, 1) * 1.07)) rotate(calc(var(--r, 0deg) + 8deg)); }
+      50%  { transform: translate3d(calc(var(--x, 0px) - 4px), calc(var(--y, 0px) + 2px), 0) scale(calc(var(--s, 1) * 0.96)) rotate(calc(var(--r, 0deg) - 6deg)); }
+      75%  { transform: translate3d(calc(var(--x, 0px) + 3px), calc(var(--y, 0px) + 3px), 0) scale(calc(var(--s, 1) * 1.05)) rotate(calc(var(--r, 0deg) + 5deg)); }
+      100% { transform: translate3d(var(--x, 0px), var(--y, 0px), 0) scale(var(--s, 1)) rotate(var(--r, 0deg)); }
+    }
 
-        .stats-container {
-            max-width: 950px;
-            margin: 20px auto 10px auto;
-            font-family: 'Special Elite', monospace;
-            font-size: 15px;
-            color: #333;
-            text-align: center;
-            line-height: 1.8;
-            background: rgba(255, 255, 255, 0.7);
-            padding: 10px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(34, 21, 13, 0.56);
+      backdrop-filter: blur(5px);
+    }
 
-        .watermark-credit {
-            max-width: 950px;
-            margin: 5px auto 15px auto;
-            font-family: 'Special Elite', monospace;
-            color: #777;
-            font-size: 12px;
-            opacity: 0.8;
-            text-align: center;
-        }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
-        .share-section {
-            max-width: 950px;
-            margin: 15px auto 0 auto;
-            background: #fff0f5;
-            border: 2px dashed #ffb6c1;
-            padding: 12px;
-            border-radius: 15px;
-            font-family: 'Special Elite', monospace;
-            color: #444;
-            text-align: center;
-        }
+    .modal-content {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      border-radius: 24px;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(43, 29, 20, 0.14);
+      text-align: center;
+      animation: modalPop 0.22s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
 
-        .share-btn {
-            background-color: #25d366;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            font-size: 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: bold;
-            font-family: Arial, sans-serif;
-            margin-top: 8px;
-            transition: transform 0.2s, background 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            text-decoration: none;
-        }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-        .share-btn:hover {
-            transform: scale(1.05);
-            background-color: #20ba5a;
-        }
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(43, 29, 20, 0.08);
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
 
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
+    .close-btn:hover {
+      background: rgba(43, 29, 20, 0.16);
+    }
 
-        .modal-content {
-            background: white;
-            padding: 25px;
-            border-radius: 20px;
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            box-sizing: border-box;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            position: relative;
-            animation: popIn 0.3s ease;
-        }
+    .modal-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(43, 29, 20, 0.08);
+      color: var(--muted);
+    }
 
-        @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
+    .modal-badge.pos {
+      background: rgba(27, 138, 90, 0.14);
+      color: #156d47;
+    }
 
-        .modal-main-img {
-            width: 200px;
-            height: 200px;
-            object-fit: contain;
-            margin-bottom: 10px;
-        }
+    .modal-badge.neg {
+      background: rgba(184, 74, 39, 0.14);
+      color: var(--accent-dark);
+    }
 
-        .modal-companion {
-            width: 90px;
-            height: 90px;
-            object-fit: contain;
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            animation: bounce 1s infinite alternate;
-        }
+    .modal-img {
+      width: 126px;
+      height: 126px;
+      object-fit: contain;
+      margin: 4px auto 14px;
+      display: block;
+    }
 
-        @keyframes bounce {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-8px); }
-        }
+    .fortune-strip {
+      font-family: "Special Elite", monospace;
+      font-size: 19px;
+      line-height: 1.45;
+      background: #fff4dc;
+      border: 1px dashed rgba(43, 29, 20, 0.25);
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
 
-        .modal-fx {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            font-size: 28px;
-            animation: pulseFx 1.2s infinite alternate;
-        }
+    #streakNote {
+      display: none;
+      font-family: "Special Elite", monospace;
+      font-size: 13px;
+      color: #666;
+      margin-top: -4px;
+      margin-bottom: 14px;
+    }
 
-        @keyframes pulseFx {
-            0% { transform: scale(1); opacity: 0.8; }
-            100% { transform: scale(1.25); opacity: 1; }
-        }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
 
-        .fortune-strip {
-            background: #ffffff;
-            border: 2px dashed #ccc;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-            margin: 15px 0;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
-        }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-top: 15px;
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
 
-        .close-btn {
-            background-color: #ff5e5e;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            font-size: 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background 0.2s, transform 0.15s;
-        }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
 
-        .close-btn:hover {
-            background-color: #e04343;
-        }
+    .btn-secondary {
+      background: rgba(43, 29, 20, 0.1);
+      color: var(--ink);
+    }
 
-        .copy-btn {
-            background-color: #5b6abf;
-        }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 3000;
+    }
 
-        .copy-btn:hover {
-            background-color: #4957a8;
-        }
-
-        .whatsapp-btn {
-            background-color: #25d366;
-        }
-
-        .whatsapp-btn:hover {
-            background-color: #20ba5a;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-            .header-desktop {
-                display: none;
-            }
-            .header-mobile {
-                display: block;
-            }
-            .play-area {
-                height: 420px;
-            }
-            .music-toggle {
-                top: 10px;
-                right: 10px;
-                width: 40px;
-                height: 40px;
-                font-size: 18px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .floating-cookie {
-                will-change: auto;
-            }
-        }
-    </style>
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
+  <div class="hud">
+    <span>Galletas abiertas: <strong id="openCount">0</strong></span>
+    <span class="dot">•</span>
+    <span>Toca una galleta</span>
+  </div>
 
-    <button class="music-toggle" id="musicBtn" onclick="toggleMusic()" title="Silenciar / Activar música">🔇</button>
+  <main id="field" class="field" aria-label="Campo de galletas de la fortuna"></main>
 
-    <audio id="bgMusic" loop>
-        <source src="musica-suave.mp3" type="audio/mpeg">
-        Tu navegador no soporta audio.
-    </audio>
-
-    <audio id="soundCrush">
-        <source src="crujido.mp3" type="audio/mpeg">
-    </audio>
-
-    <audio id="soundApplause">
-        <source src="aplauso.mp3" type="audio/mpeg">
-    </audio>
-
-    <audio id="soundFart">
-        <source src="pedo.mp3" type="audio/mpeg">
-    </audio>
-
-    <div class="header-container">
-        <img src="titulo.png" alt="Galletas Locas de la Tontuna" class="header-desktop">
-        <img src="titulo-movil.png" alt="Galletas Locas de la Tontuna" class="header-mobile">
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fortuneText">
+    <div class="modal-content">
+      <button id="closeModal" class="close-btn" type="button" aria-label="Cerrar">&times;</button>
+      <div id="modalBadge" class="modal-badge">Augurio</div>
+      <img id="modalImg" class="modal-img" src="galleta-abierta.png" alt="Galleta abierta" />
+      <div id="fortuneText" class="fortune-strip">Cargando augurio...</div>
+      <div id="streakNote"></div>
+      <div class="actions">
+        <button id="shareBtn" class="btn btn-primary" type="button">Copiar augurio</button>
+        <button id="nextBtn" class="btn btn-secondary" type="button">Seguir tocando</button>
+      </div>
     </div>
+  </div>
 
-    <div class="play-area" id="skyArea"></div>
+  <div id="toast" class="toast">Copiado al portapapeles</div>
 
-    <div class="stats-container">
-        <div><span>Víctimas de la curiosidad: </span><span id="visit-counter" style="background: #222; color: #0ff; padding: 2px 8px; border-radius: 4px; font-weight: bold; letter-spacing: 1px;">0</span></div>
-        <div style="margin-top: 6px;"><span>Galletas masacradas sin escrúpulo: </span><span id="cookie-counter" style="background: #222; color: #f0f; padding: 2px 8px; border-radius: 4px; font-weight: bold; letter-spacing: 1px;">0</span></div>
-    </div>
+  <audio id="sndCrunch" src="crujido.mp3" preload="auto"></audio>
+  <audio id="sndApplause" src="aplauso.mp3" preload="auto"></audio>
+  <audio id="sndFart" src="pedo.mp3" preload="auto"></audio>
 
-    <div class="watermark-credit">
-        Una tontunez ideada por FACTORÍA BISTURÍ S.L.
-    </div>
+  <script>
+    const CONFIG = {
+      totalCookies: 24,
+      baseSize: 84,
+      openDelayMs: 190,
+      reactionDelayMs: 260,
+      fortunesUrl: "augurios.txt"
+    };
 
-    <div class="share-section">
-        <div style="font-size: 13px; margin-bottom: 6px;">Evita la maldición de la Galleta Loca de la Tontuna antes de que sea demasiado tarde.</div>
-        <button class="share-btn" onclick="shareOnWhatsAppPrincipal()">
-            💬 ¡Comparte ya por Whatsapp!
-        </button>
-    </div>
+    const FALLBACK_FORTUNES = [
+      { tipo: "positivo", texto: "Hoy te sale bien hasta el café sin remover." },
+      { tipo: "positivo", texto: "Una buena noticia llegará antes de que encuentres el cargador." },
+      { tipo: "positivo", texto: "Tu intuición acierta hoy; hazle un poco de caso." },
+      { tipo: "negativo", texto: "El Wi-Fi notará que tienes prisa." },
+      { tipo: "negativo", texto: "Hoy el calcetín desemparejado gana por goleada." },
+      { tipo: "negativo", texto: "No mandes ese audio largo sin respirar antes." }
+    ];
 
-    <div id="fortuneModal" class="modal" onclick="closeModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <div id="modalFx" class="modal-fx">✨</div>
-            <img id="companionImg" class="modal-companion" src="" alt="Compañero">
+    const streakPhrases = {
+      positivo: [
+        "¿Has sobornado a alguien? Yo compraría lotería.",
+        "Sospechosamente buena: igual hoy toca hacer una primitiva.",
+        "Hoy el algoritmo ha perdido la vergüenza."
+      ],
+      negativo: [
+        "A este paso te sale un drama hasta en el café.",
+        "Hoy te están saliendo crudas por dentro y con mala leche.",
+        "Día de manual: todo lo que puede torcerse, saluda."
+      ],
+      rotura: [
+        "Cambio de turno: ya tocaba.",
+        "Por fin entra una decente.",
+        "Respira, que ha cambiado el viento."
+      ]
+    };
 
-            <h3 style="color: #d93838; margin-top: 10px;">¡Galleta Abierta!</h3>
+    let fortunes = [...FALLBACK_FORTUNES];
+    let bag = [];
+    let cookies = [];
+    let openCount = 0;
+    let isOpening = false;
+    let currentFortune = null;
 
-            <img src="galleta-abierta.png" class="modal-main-img" alt="Galleta Abierta">
+    let streakType = null;
+    let streakCount = 0;
+    let lastStreakNote = "";
 
-            <div id="fortuneText" class="fortune-strip">Cargando augurio...</div>
+    const field = document.getElementById("field");
+    const openCountEl = document.getElementById("openCount");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModal");
+    const modalBadge = document.getElementById("modalBadge");
+    const modalImg = document.getElementById("modalImg");
+    const fortuneText = document.getElementById("fortuneText");
+    const shareBtn = document.getElementById("shareBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const toast = document.getElementById("toast");
 
-            <div class="modal-buttons">
-                <button class="close-btn copy-btn" id="copyBtn" onclick="copyFortune()">📋 Copiar frase</button>
-                <button class="close-btn whatsapp-btn" onclick="shareOnWhatsAppFortune()">💬 WhatsApp</button>
-                <button class="close-btn" onclick="closeModalDirect()">¡Masacrar otra galleta!</button>
-            </div>
-        </div>
-    </div>
+    // Pre-carga visual del modal para evitar parpadeos
+    ["galleta-abierta.png", "oni.png", "unicornio.png"].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
 
-    <script>
-        const GAME_URL = "https://eceprian.github.io/las-galletas-locas-de-la-tontuna/";
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
 
-        const cookieImages = [
-            "galletita01.png",
-            "galletita02.png",
-            "galletita03.png",
-            "galletita04.png"
-        ];
+    function refillBag() {
+      bag = fortunes.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+    }
 
-        const fallbackFortunas = [
-            { tipo: "positivo", texto: "Hoy el universo te debe un café gratis y cero dramas." },
-            { tipo: "negativo", texto: "Tu Wi-Fi se acordará de tu existencia justo cuando más prisa tengas." }
-        ];
+    function drawFortune() {
+      if (bag.length === 0) refillBag();
+      const idx = bag.pop();
+      return fortunes[idx];
+    }
 
-        let fortunas = [];
-        let mazo = [];
-        let ultimoTexto = "";
-        let lastGlobalCookies = 0;
-        let copyResetTimer = null;
-        let reactionAudioTimer = null;
-        let openModalTimer = null;
-        let isOpeningFortune = false;
-
-        function refillDeck(excludeText = "") {
-            mazo = fortunas.map((_, i) => i);
-            for (let i = mazo.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [mazo[i], mazo[j]] = [mazo[j], mazo[i]];
+    async function loadFortunes() {
+      try {
+        const res = await fetch(CONFIG.fortunesUrl, { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.text();
+        const parsed = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            if (line.startsWith("(-)")) {
+              return { tipo: "negativo", texto: line.replace(/^\(-\)\s*/, "") };
             }
-            if (excludeText && mazo.length > 1 && fortunas[mazo[mazo.length - 1]].texto === excludeText) {
-                const swapIdx = Math.floor(Math.random() * (mazo.length - 1));
-                [mazo[mazo.length - 1], mazo[swapIdx]] = [mazo[swapIdx], mazo[mazo.length - 1]];
+            if (line.startsWith("(+)")) {
+              return { tipo: "positivo", texto: line.replace(/^\(\+\)\s*/, "") };
             }
+            return { tipo: "positivo", texto: line };
+          });
+        if (parsed.length > 0) {
+          fortunes = parsed;
+          refillBag();
         }
+      } catch (_) {
+        refillBag();
+      }
+    }
 
-        function drawFortune() {
-            if (fortunas.length === 0) return null;
-            if (mazo.length === 0) refillDeck(ultimoTexto);
-            const idx = mazo.pop();
-            const chosen = fortunas[idx];
-            ultimoTexto = chosen.texto;
-            return chosen;
-        }
+    function pickStreakNote(bucket) {
+      const list = streakPhrases[bucket] || [];
+      if (list.length === 0) return "";
+      const candidates = list.filter((msg) => msg !== lastStreakNote);
+      const pool = candidates.length > 0 ? candidates : list;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastStreakNote = chosen;
+      return chosen;
+    }
 
-        fetch('augurios.txt')
-            .then(response => {
-                if (!response.ok) throw new Error("HTTP " + response.status);
-                return response.text();
-            })
-            .then(data => {
-                const parsed = data
-                    .split(/\r?\n/)
-                    .map(l => l.trim())
-                    .filter(l => l.startsWith('(+)') || l.startsWith('(-)'))
-                    .map(l => ({
-                        tipo: l.startsWith('(-)') ? 'negativo' : 'positivo',
-                        texto: l.slice(3).trim()
-                    }))
-                    .filter(f => f.texto.length > 0);
+    function updateStreakNote(tipo) {
+      const el = document.getElementById("streakNote");
+      if (!el) return;
 
-                fortunas = parsed.length > 0 ? parsed : fallbackFortunas;
-                refillDeck();
-            })
-            .catch(error => {
-                console.log("No se pudieron cargar los augurios, usando respaldo:", error);
-                fortunas = fallbackFortunas;
-                refillDeck();
-            });
+      let note = "";
 
-        let musicStarted = false;
-        const music = document.getElementById('bgMusic');
-        const musicBtn = document.getElementById('musicBtn');
-        const soundCrush = document.getElementById('soundCrush');
-        const soundApplause = document.getElementById('soundApplause');
-        const soundFart = document.getElementById('soundFart');
+      if (tipo === "positivo" && streakType === "negativo" && streakCount >= 3) {
+        note = "✨ " + pickStreakNote("rotura");
+        streakType = "positivo";
+        streakCount = 1;
+      } else if (tipo === streakType) {
+        streakCount += 1;
+      } else {
+        streakType = tipo;
+        streakCount = 1;
+      }
 
-        function toggleMusic() {
-            if (music.paused) {
-                music.play().then(() => {
-                    musicBtn.innerText = "🎵";
-                    musicStarted = true;
-                }).catch(error => {
-                    console.log("Error al reproducir audio:", error);
-                });
-            } else {
-                music.pause();
-                musicBtn.innerText = "🔇";
-            }
-        }
+      if (!note && streakCount >= 3) {
+        const icon = tipo === "positivo" ? "✨" : "⛈️";
+        note = `${icon} Racha de ${streakCount}: ${pickStreakNote(tipo)}`;
+      }
 
-        const NAMESPACE = "factoriabisturi_galletastontuna";
-        const LOCAL_COOKIE_KEY = "galletas_tontuna_fallback_count";
+      if (note) {
+        el.textContent = note;
+        el.style.display = "block";
+      } else {
+        el.textContent = "";
+        el.style.display = "none";
+      }
+    }
 
-        async function initGlobalCounters() {
-            try {
-                const res = await fetch(`https://abacus.jasoncameron.dev/hit/${NAMESPACE}/visitas`);
-                const data = await res.json();
-                if (data && data.value !== undefined) {
-                    document.getElementById('visit-counter').innerText = data.value;
-                }
-            } catch (e) {
-                document.getElementById('visit-counter').innerText = "0";
-            }
+    function playAudio(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      try {
+        el.currentTime = 0;
+        const p = el.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+    }
 
-            try {
-                const res = await fetch(`https://abacus.jasoncameron.dev/get/${NAMESPACE}/galletas`);
-                const data = await res.json();
-                if (data && data.value !== undefined) {
-                    lastGlobalCookies = Number(data.value) || 0;
-                    document.getElementById('cookie-counter').innerText = lastGlobalCookies;
-                    localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
-                    return;
-                }
-            } catch (e) { /* usa respaldo local */ }
+    function createCookies() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
 
-            const cached = Number(localStorage.getItem(LOCAL_COOKIE_KEY) || "0");
-            lastGlobalCookies = cached;
-            document.getElementById('cookie-counter').innerText = cached;
-        }
+      for (let i = 0; i < CONFIG.totalCookies; i++) {
+        const btn = document.createElement("button");
+        btn.className = "cookie";
+        btn.type = "button";
+        btn.setAttribute("aria-label", "Abrir galleta de la fortuna");
 
-        async function incrementGlobalCookies() {
-            try {
-                const res = await fetch(`https://abacus.jasoncameron.dev/hit/${NAMESPACE}/galletas`);
-                const data = await res.json();
-                if (data && data.value !== undefined) {
-                    lastGlobalCookies = Number(data.value) || (lastGlobalCookies + 1);
-                    document.getElementById('cookie-counter').innerText = lastGlobalCookies;
-                    localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
-                    return;
-                }
-            } catch (e) { /* respaldo si falla Abacus */ }
+        const img = document.createElement("img");
+        img.src = "galleta.png";
+        img.alt = "Galleta";
+        btn.appendChild(img);
 
-            lastGlobalCookies += 1;
-            document.getElementById('cookie-counter').innerText = lastGlobalCookies;
-            localStorage.setItem(LOCAL_COOKIE_KEY, String(lastGlobalCookies));
-        }
+        const depthFactor = 0.45 + Math.random() * 0.55; // 0.45..1.0
+        const baseScale = 0.72 + depthFactor * 0.48;
 
-        const floatingCookies = [];
-        let cookieAnimId = null;
-        let lastFrameTime = 0;
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        function triggerCookieShake(cookieState) {
-            if (!cookieState || prefersReducedMotion) return;
-            const isMobile = window.innerWidth <= 768;
-            cookieState.shakeDuration = 0.22;
-            cookieState.shakeTimer = cookieState.shakeDuration;
-            cookieState.shakeAmp = isMobile ? 11 : 8;
-            cookieState.shakeSpin = isMobile ? 22 : 16;
-            cookieState.shakePop = isMobile ? 0.22 : 0.14;
-        }
-
-        function createFloatingCookies() {
-            const skyArea = document.getElementById('skyArea');
-            skyArea.innerHTML = "";
-            floatingCookies.length = 0;
-
-            const isMobile = window.innerWidth <= 768;
-            const totalCookies = isMobile ? 24 : 30;
-            const areaW = Math.max(skyArea.clientWidth, 300);
-            const areaH = Math.max(skyArea.clientHeight, 300);
-
-            for (let i = 0; i < totalCookies; i++) {
-                const img = document.createElement('img');
-                const size = isMobile
-                    ? Math.floor(Math.random() * 30) + 52
-                    : Math.floor(Math.random() * 51) + 70;
-
-                img.src = cookieImages[Math.floor(Math.random() * cookieImages.length)];
-                img.className = 'floating-cookie';
-                img.style.width = size + 'px';
-                img.style.height = size + 'px';
-
-                const maxX = Math.max(0, areaW - size);
-                const maxY = Math.max(0, areaH - size);
-                const x = Math.random() * maxX;
-                const y = Math.random() * maxY;
-
-                const speed = (Math.random() * 22 + 12) * (isMobile ? 0.85 : 1);
-                const angle = Math.random() * Math.PI * 2;
-                const depthPhase = Math.random() * Math.PI * 2;
-                const depthAmp = 0.13 + Math.random() * 0.05;
-
-                const cookieState = {
-                    el: img,
-                    size,
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    baseSpeed: speed,
-                    angle: (Math.random() * 24) - 12,
-                    spinSpeed: (Math.random() * 22 - 11),
-                    driftTimer: Math.random() * 2.5 + 1.0,
-                    depthPhase,
-                    depthSpeed: 0.45 + Math.random() * 0.55,
-                    depthAmp,
-                    hovered: false,
-                    hoverBoost: 0,
-                    shakeTimer: 0,
-                    shakeDuration: 0.22,
-                    shakeAmp: 0,
-                    shakeSpin: 0,
-                    shakePop: 0
-                };
-
-                img.addEventListener('pointerenter', () => {
-                    cookieState.hovered = true;
-                });
-                img.addEventListener('pointerleave', () => {
-                    cookieState.hovered = false;
-                });
-                img.onclick = () => openFortune(cookieState);
-
-                const initialDepth = (Math.sin(depthPhase) + 1) * 0.5;
-                const initialScale = 1 - depthAmp + initialDepth * (depthAmp * 2);
-                img.style.opacity = (0.82 + initialDepth * 0.18).toFixed(2);
-                img.style.zIndex = String(2 + Math.round(initialDepth * 7));
-                img.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${cookieState.angle.toFixed(1)}deg) scale(${initialScale.toFixed(3)})`;
-                skyArea.appendChild(img);
-                floatingCookies.push(cookieState);
-            }
-        }
-
-        function animateCookies(now) {
-            if (!lastFrameTime) lastFrameTime = now;
-            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
-            lastFrameTime = now;
-
-            const skyArea = document.getElementById('skyArea');
-            const areaW = skyArea.clientWidth;
-            const areaH = skyArea.clientHeight;
-
-            for (const c of floatingCookies) {
-                let depthFactor = 0.5;
-
-                if (!prefersReducedMotion) {
-                    c.driftTimer -= dt;
-                    if (c.driftTimer <= 0) {
-                        c.driftTimer = Math.random() * 2.6 + 1.2;
-                        const currentAngle = Math.atan2(c.vy, c.vx);
-                        const deltaAngle = (Math.random() - 0.5) * 1.1;
-                        const nextAngle = currentAngle + deltaAngle;
-                        const nextSpeed = c.baseSpeed * (0.78 + Math.random() * 0.45);
-                        c.vx = Math.cos(nextAngle) * nextSpeed;
-                        c.vy = Math.sin(nextAngle) * nextSpeed;
-                        c.spinSpeed = (Math.random() * 26 - 13);
-                    }
-
-                    c.depthPhase += c.depthSpeed * dt;
-                    depthFactor = (Math.sin(c.depthPhase) + 1) * 0.5;
-                    const depthVelocityScale = 0.72 + depthFactor * 0.56;
-
-                    c.x += c.vx * depthVelocityScale * dt;
-                    c.y += c.vy * depthVelocityScale * dt;
-                    c.angle += c.spinSpeed * dt;
-
-                    const maxX = Math.max(0, areaW - c.size);
-                    const maxY = Math.max(0, areaH - c.size);
-
-                    if (c.x <= 0) {
-                        c.x = 0;
-                        c.vx = Math.abs(c.vx);
-                    } else if (c.x >= maxX) {
-                        c.x = maxX;
-                        c.vx = -Math.abs(c.vx);
-                    }
-
-                    if (c.y <= 0) {
-                        c.y = 0;
-                        c.vy = Math.abs(c.vy);
-                    } else if (c.y >= maxY) {
-                        c.y = maxY;
-                        c.vy = -Math.abs(c.vy);
-                    }
-                }
-
-                const targetHover = c.hovered ? 0.24 : 0;
-                c.hoverBoost += (targetHover - c.hoverBoost) * Math.min(1, dt * 14);
-
-                let shakeX = 0;
-                let shakeY = 0;
-                let shakeRot = 0;
-                let shakeScale = 0;
-                let isShaking = false;
-
-                if (!prefersReducedMotion && c.shakeTimer > 0) {
-                    isShaking = true;
-                    const progress = c.shakeTimer / Math.max(c.shakeDuration, 0.01);
-                    const elapsed = c.shakeDuration - c.shakeTimer;
-                    const wave = Math.sin(elapsed * 95);
-                    shakeX = wave * c.shakeAmp * progress;
-                    shakeY = Math.cos(elapsed * 75) * (c.shakeAmp * 0.5) * progress;
-                    shakeRot = wave * c.shakeSpin * progress;
-                    shakeScale = Math.sin(progress * Math.PI) * c.shakePop;
-                    c.shakeTimer = Math.max(0, c.shakeTimer - dt);
-                }
-
-                const baseDepthScale = prefersReducedMotion
-                    ? 1
-                    : (1 - c.depthAmp + depthFactor * (c.depthAmp * 2));
-                const totalScale = Math.max(0.65, baseDepthScale + c.hoverBoost + shakeScale);
-                const extraRotate = c.hovered ? 10 : 0;
-
-                const opacity = prefersReducedMotion
-                    ? 1
-                    : (0.82 + depthFactor * 0.18);
-                const zIndex = isShaking || c.hovered
-                    ? 15
-                    : (2 + Math.round(depthFactor * 7));
-
-                c.el.style.opacity = opacity.toFixed(2);
-                c.el.style.zIndex = String(zIndex);
-                c.el.style.transform =
-                    `translate3d(${(c.x + shakeX).toFixed(1)}px, ${(c.y + shakeY).toFixed(1)}px, 0) ` +
-                    `rotate(${(c.angle + extraRotate + shakeRot).toFixed(1)}deg) ` +
-                    `scale(${totalScale.toFixed(3)})`;
-            }
-
-            cookieAnimId = requestAnimationFrame(animateCookies);
-        }
-
-        let resizeTimer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => {
-                const skyArea = document.getElementById('skyArea');
-                const areaW = skyArea.clientWidth;
-                const areaH = skyArea.clientHeight;
-                for (const c of floatingCookies) {
-                    c.x = Math.min(c.x, Math.max(0, areaW - c.size));
-                    c.y = Math.min(c.y, Math.max(0, areaH - c.size));
-                }
-            }, 150);
-        });
-
-        window.onload = function() {
-            createFloatingCookies();
-            lastFrameTime = performance.now();
-            if (cookieAnimId) cancelAnimationFrame(cookieAnimId);
-            cookieAnimId = requestAnimationFrame(animateCookies);
-
-            initGlobalCounters();
+        const cookie = {
+          el: btn,
+          x: Math.random() * Math.max(40, w - CONFIG.baseSize),
+          y: Math.random() * Math.max(40, h - CONFIG.baseSize),
+          vx: (Math.random() - 0.5) * 0.75 * depthFactor,
+          vy: (Math.random() - 0.5) * 0.75 * depthFactor,
+          rot: (Math.random() - 0.5) * 28,
+          vRot: (Math.random() - 0.5) * 0.35,
+          depthFactor,
+          baseScale,
+          breathPhase: Math.random() * Math.PI * 2,
+          breathSpeed: 0.015 + Math.random() * 0.015
         };
 
-        function resetCopyButtonSoon(btn) {
-            if (copyResetTimer) clearTimeout(copyResetTimer);
-            copyResetTimer = setTimeout(() => {
-                btn.innerText = "📋 Copiar frase";
-            }, 2000);
+        btn.style.zIndex = String(Math.round(100 + depthFactor * 400));
+        btn.style.opacity = (0.82 + depthFactor * 0.18).toFixed(2);
+
+        btn.addEventListener("click", () => handleCookieClick(cookie));
+        field.appendChild(btn);
+        cookies.push(cookie);
+      }
+    }
+
+    function handleCookieClick(cookie) {
+      if (isOpening) return;
+      isOpening = true;
+
+      cookie.el.classList.add("shaking");
+      playAudio("sndCrunch");
+
+      const chosen = drawFortune();
+
+      setTimeout(() => {
+        cookie.el.classList.remove("shaking");
+        openFortune(chosen);
+        isOpening = false;
+      }, CONFIG.openDelayMs);
+
+      setTimeout(() => {
+        if (chosen.tipo === "positivo") {
+          playAudio("sndApplause");
+        } else {
+          playAudio("sndFart");
         }
+      }, CONFIG.reactionDelayMs);
+    }
 
-        function playReactionSound(audioEl, logLabel) {
-            audioEl.currentTime = 0;
-            audioEl.play().catch(e => console.log(logLabel));
+    function openFortune(chosen) {
+      currentFortune = chosen;
+      openCount += 1;
+      openCountEl.textContent = String(openCount);
+
+      const isPos = chosen.tipo === "positivo";
+      modalBadge.textContent = isPos ? "Augurio favorable" : "Drama horneado";
+      modalBadge.className = "modal-badge " + (isPos ? "pos" : "neg");
+      modalImg.src = isPos ? "unicornio.png" : "oni.png";
+      fortuneText.innerText = chosen.texto;
+
+      updateStreakNote(chosen.tipo);
+
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    function animateCookies() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      for (const c of cookies) {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vRot;
+        c.breathPhase += c.breathSpeed;
+
+        const size = CONFIG.baseSize * c.baseScale;
+        if (c.x < 0) { c.x = 0; c.vx *= -1; }
+        if (c.x > w - size) { c.x = Math.max(0, w - size); c.vx *= -1; }
+        if (c.y < 0) { c.y = 0; c.vy *= -1; }
+        if (c.y > h - size) { c.y = Math.max(0, h - size); c.vy *= -1; }
+
+        const breath = 1 + Math.sin(c.breathPhase) * 0.05;
+        const scale = (c.baseScale * breath).toFixed(3);
+
+        c.el.style.setProperty("--x", `${c.x.toFixed(1)}px`);
+        c.el.style.setProperty("--y", `${c.y.toFixed(1)}px`);
+        c.el.style.setProperty("--s", scale);
+        c.el.style.setProperty("--r", `${c.rot.toFixed(1)}deg`);
+
+        if (!c.el.classList.contains("shaking")) {
+          c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) scale(${scale}) rotate(${c.rot.toFixed(1)}deg)`;
         }
+      }
 
-        function openFortune(cookieState = null) {
-            if (isOpeningFortune) return;
-            isOpeningFortune = true;
+      requestAnimationFrame(animateCookies);
+    }
 
-            if (reactionAudioTimer) {
-                clearTimeout(reactionAudioTimer);
-                reactionAudioTimer = null;
-            }
-            if (openModalTimer) {
-                clearTimeout(openModalTimer);
-                openModalTimer = null;
-            }
-            soundApplause.pause();
-            soundFart.pause();
+    closeModalBtn.addEventListener("click", closeModal);
+    nextBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
 
-            triggerCookieShake(cookieState);
+    shareBtn.addEventListener("click", async () => {
+      if (!currentFortune) return;
+      const streakEl = document.getElementById("streakNote");
+      const streakTxt = streakEl && streakEl.style.display !== "none" ? `\n${streakEl.textContent}` : "";
+      const payload = `🥠 "${currentFortune.texto}"${streakTxt}`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        showToast("Copiado al portapapeles");
+      } catch (_) {
+        showToast("No se pudo copiar");
+      }
+    });
 
-            soundCrush.currentTime = 0;
-            soundCrush.play().catch(e => console.log("Audio crujido bloqueado"));
-
-            incrementGlobalCookies();
-
-            const chosen = drawFortune();
-            const copyBtn = document.getElementById('copyBtn');
-            if (copyResetTimer) clearTimeout(copyResetTimer);
-            copyBtn.innerText = "📋 Copiar frase";
-
-            const openDelayMs = prefersReducedMotion ? 0 : 190;
-
-            openModalTimer = setTimeout(() => {
-                if (!chosen) {
-                    document.getElementById('fortuneText').innerText = "Cargando augurios o archivo vacío...";
-                    document.getElementById('fortuneModal').style.display = 'flex';
-                    isOpeningFortune = false;
-                    return;
-                }
-
-                document.getElementById('fortuneText').innerText = chosen.texto;
-
-                const companionElement = document.getElementById('companionImg');
-                const fxElement = document.getElementById('modalFx');
-                const reactionDelayMs = 320;
-
-                if (chosen.tipo === "negativo") {
-                    companionElement.src = "oni.png";
-                    fxElement.innerText = "⛈️";
-                    reactionAudioTimer = setTimeout(() => {
-                        playReactionSound(soundFart, "Audio pedo bloqueado");
-                    }, reactionDelayMs);
-                } else {
-                    companionElement.src = "unicornio.png";
-                    fxElement.innerText = "✨";
-                    reactionAudioTimer = setTimeout(() => {
-                        playReactionSound(soundApplause, "Audio aplauso bloqueado");
-                    }, reactionDelayMs);
-                }
-
-                document.getElementById('fortuneModal').style.display = 'flex';
-                isOpeningFortune = false;
-            }, openDelayMs);
-        }
-
-        function closeModal() {
-            document.getElementById('fortuneModal').style.display = 'none';
-        }
-
-        function closeModalDirect() {
-            document.getElementById('fortuneModal').style.display = 'none';
-        }
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeModalDirect();
-            }
-        });
-
-        function buildShareMessage(prediccionActual) {
-            const frase = (prediccionActual || "").trim();
-            return (
-                "✨ ¡Mira el augurio que me ha tocado en las Galletas Locas de la Tontuna! 🥠✨\n\n" +
-                "👉 *" + frase + "* 👈\n\n" +
-                "Elige tu galleta de la tontuna aquí: " + GAME_URL
-            );
-        }
-
-        function copyFortune() {
-            const texto = document.getElementById('fortuneText').innerText;
-            const copyBtn = document.getElementById('copyBtn');
-            const msg = buildShareMessage(texto);
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(msg).then(() => {
-                    copyBtn.innerText = "¡Copiada!";
-                    resetCopyButtonSoon(copyBtn);
-                }).catch(() => fallbackCopy(msg, copyBtn));
-            } else {
-                fallbackCopy(msg, copyBtn);
-            }
-        }
-
-        function fallbackCopy(text, btn) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                btn.innerText = "¡Copiada!";
-            } catch (e) {
-                btn.innerText = "No se pudo";
-            }
-            document.body.removeChild(ta);
-            resetCopyButtonSoon(btn);
-        }
-
-        function shareOnWhatsAppPrincipal() {
-            const texto = "¡Ven a elegir tu Galleta Loca de la Tontuna para hoy y descubre en este antro de tontuna si estás de suerte! 🥠✨ Pruébalo aquí: " + GAME_URL;
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
-        }
-
-        function shareOnWhatsAppFortune() {
-            const prediccionActual = document.getElementById('fortuneText').innerText;
-            const texto = buildShareMessage(prediccionActual);
-            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texto), "_blank");
-        }
-    </script>
-
+    loadFortunes().then(() => {
+      createCookies();
+      animateCookies();
+    });
+  </script>
 </body>
 </html>
